@@ -132,7 +132,7 @@ private fun Main(route: String?, routeDone: () -> Unit) {
         if (route != null && entry != null) {
             if (route == "breathe5") vm.startBreathing("Calm breathing", 5)
             val target = if (route == "breathe5") "session" else route
-            if (target != here && target in listOf("home", "streak", "focus", "meditate", "session", "habits", "urge")) nav.go(target)
+            if (target != here && target in listOf("home", "streak", "focus", "meditate", "session", "habits", "urge", "widgets")) nav.go(target)
             routeDone()
         }
     }

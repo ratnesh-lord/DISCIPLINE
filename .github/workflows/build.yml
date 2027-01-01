@@ -49,3 +49,37 @@ jobs:
         run: |
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest out/*.apk --title "Latest build" --notes "Built from ${GITHUB_SHA::7}"
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DISCIPLINE-apk
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: python3 tools/smoke.py out/DISCIPLINE-release.apk
+      - name: Save screenshots to the ci-shots branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ci-shots
+          git rm -rfq --cached .
+          git add -f shots
+          git commit -qm "Emulator screenshots"
+          git push -f origin ci-shots
