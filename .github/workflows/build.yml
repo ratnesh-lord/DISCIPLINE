@@ -71,6 +71,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          ram-size: 4096M
+          cores: 4
           script: python3 tools/smoke.py out/DISCIPLINE-release.apk
       - name: Save screenshots to the ci-shots branch
         if: always()

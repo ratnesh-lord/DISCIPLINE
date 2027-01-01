@@ -62,6 +62,8 @@ def pin(index, title):
                 time.sleep(3)
                 ok = [n for n in nodes() if n[1] != APP and re.match(r"(?i)^(add|add automatically|add to home screen)$", n[0])]
                 if not ok:
+                    shot(f"pin_failed_{index}")
+                    report.append("dialog texts: " + ", ".join(n[0] for n in nodes() if n[0])[:300])
                     return False
                 tap(ok[-1][2], ok[-1][3])
                 time.sleep(3)
@@ -70,6 +72,11 @@ def pin(index, title):
     return False
 
 
+# Let the freshly booted launcher settle, and keep system "not responding" pop-ups off the screen.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+time.sleep(90)
+adb("shell", "input", "keyevent", "KEYCODE_HOME")
+time.sleep(10)
 adb("install", "-r", "-g", sys.argv[1])
 adb("logcat", "-c")
 for route in ["home", "streak", "focus", "meditate", "habits", "urge"]:
