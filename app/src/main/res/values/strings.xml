@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DISCIPLINE</string>
+    <string name="w_streak">NoFap streak</string>
+    <string name="w_dashboard">Discipline dashboard</string>
+    <string name="w_focus">Focus timer</string>
+    <string name="w_meditation">Meditation</string>
+    <string name="w_habits">Daily habits</string>
+    <string name="w_quote">Motivation</string>
+</resources>
