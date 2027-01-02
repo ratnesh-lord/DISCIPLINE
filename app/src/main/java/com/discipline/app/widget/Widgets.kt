@@ -190,7 +190,7 @@ class FocusWidget : DataWidget() {
                 val base = SystemClock.elapsedRealtime() + if (countdown) t.remaining() else -t.elapsed()
                 views.setChronometerCountDown(R.id.chrono, countdown)
                 views.setChronometer(R.id.chrono, base, null, true)
-                AndroidRemoteViews(views)
+                AndroidRemoteViews(views, GlanceModifier.fillMaxWidth().height(44.dp))
             } else {
                 Dots(if (busy) Logic.clock(if (t.total > 0) t.remaining() else t.elapsed()) else "25:00", 32.dp)
             }

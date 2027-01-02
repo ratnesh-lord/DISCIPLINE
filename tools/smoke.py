@@ -190,7 +190,16 @@ home()
 shot("after_reboot")
 bound("after restart")
 report.append("INFO texts after restart: " + " | ".join(n[0] for n in nodes() if n[0])[:400])
-check("widget keeps the tick after a restart", bool(find(r"HABITS +1/10")))
+kept = False
+for page in range(3):
+    kept = bool(find(r"HABITS +1/10"))
+    if kept:
+        report.append(f"INFO widget found on home page {page + 1} after restart")
+        shot("after_reboot_widget")
+        break
+    sh("input", "swipe", "950", "1500", "100", "1500", "200")
+    time.sleep(6)
+check("widget keeps the tick after a restart", kept)
 open_route("habits")
 shot("habits_after_reboot")
 
