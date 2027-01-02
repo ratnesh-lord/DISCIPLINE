@@ -143,12 +143,17 @@ check("focus widget on home screen", bool(start))
 if start:
     tap_node(start[0], 8)
     shot("widget_focus_running")
-    check("START on the widget starts a timer", bool(find("^PAUSE$")))
-    pause = find("^PAUSE$")
-    if pause:
-        tap_node(pause[0])
-        shot("widget_focus_paused")
-        check("PAUSE on the widget pauses it", bool(find("^RESUME$")))
+    # The screen text cannot be read while the countdown ticks, so PAUSE is tapped by position.
+    sh("input", "tap", "174", "633")
+    time.sleep(8)
+    shot("widget_focus_paused")
+    resume = find("^RESUME$")
+    check("START then PAUSE work on the widget", bool(resume))
+    stop = find("^STOP$")
+    if stop:
+        tap_node(stop[0], 8)
+        shot("widget_focus_stopped")
+        check("STOP on the widget ends the timer", bool(find("^START$")))
 
 place("MEDITATION", "meditation")
 breathe = find("^BREATHE")
