@@ -1,0 +1,24 @@
+PASS app running on home screen
+PASS app running on streak screen
+PASS app running on focus screen
+PASS app running on meditate screen
+PASS app running on habits screen
+PASS app running on urge screen
+PASS streak started
+PASS streak widget on home screen
+PASS dashboard widget on home screen
+PASS focus widget on home screen
+PASS START then PAUSE work on the widget
+PASS STOP on the widget ends the timer
+PASS meditation widget on home screen
+PASS meditation widget starts breathing
+PASS quote widget on home screen
+PASS NEW changes the quote
+PASS habits widget on home screen
+PASS habit ticked from the widget
+INFO placed widgets before restart: ['HabitsWidgetReceiver']
+INFO placed widgets after restart: ['HabitsWidgetReceiver']
+INFO texts after restart: Sat, Jan 2 | Gmail | Photos | YouTube | Phone | Messages | Chrome | Gmail
+INFO widget found on home page 2 after restart
+PASS widget keeps the tick after a restart
+PASS no app crashes or widget errors in the log
