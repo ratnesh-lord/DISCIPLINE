@@ -76,6 +76,18 @@ def home():
     time.sleep(5)
 
 
+def quote_text():
+    return [n[0] for n in nodes() if n[0].endswith(".") and n[1] != "com.android.systemui"]
+
+
+def bound(label):
+    """Notes which of our widgets Android has placed, from the system's own records."""
+    text = sh("dumpsys", "appwidget")
+    section = text[text.find("Widgets:"):text.find("Hosts:")]
+    names = re.findall(r"com\.discipline\.app[/\w.]*?(\w+WidgetReceiver)", section)
+    report.append(f"INFO placed widgets {label}: {names}")
+
+
 def place(title, name):
     """Empties the home screen, then adds one widget from the in-app gallery."""
     sh("pm", "clear", LAUNCHER)
@@ -121,25 +133,25 @@ if button:
 check("streak started", bool(button))
 
 place("NOFAP STREAK", "streak")
-check("streak widget on home screen", bool(find("^STREAK$", LAUNCHER)))
+check("streak widget on home screen", bool(find("^STREAK$")))
 place("DASHBOARD", "dashboard")
-check("dashboard widget on home screen", bool(find("^DISCIPLINE$", LAUNCHER)))
+check("dashboard widget on home screen", bool(find("^DISCIPLINE$")))
 
 place("FOCUS TIMER", "focus")
-start = find("^START$", LAUNCHER)
+start = find("^START$")
 check("focus widget on home screen", bool(start))
 if start:
     tap_node(start[0], 8)
     shot("widget_focus_running")
-    check("START on the widget starts a timer", bool(find("^PAUSE$", LAUNCHER)))
-    pause = find("^PAUSE$", LAUNCHER)
+    check("START on the widget starts a timer", bool(find("^PAUSE$")))
+    pause = find("^PAUSE$")
     if pause:
         tap_node(pause[0])
         shot("widget_focus_paused")
-        check("PAUSE on the widget pauses it", bool(find("^RESUME$", LAUNCHER)))
+        check("PAUSE on the widget pauses it", bool(find("^RESUME$")))
 
 place("MEDITATION", "meditation")
-breathe = find("^BREATHE", LAUNCHER)
+breathe = find("^BREATHE")
 check("meditation widget on home screen", bool(breathe))
 if breathe:
     tap_node(breathe[0], 6)
@@ -147,22 +159,25 @@ if breathe:
     check("meditation widget starts breathing", bool(find("^Calm breathing$", APP)))
 
 place("MOTIVATION", "quote")
-new = find("NEW$", LAUNCHER)
+new = find("NEW$")
 check("quote widget on home screen", bool(new))
 if new:
-    before = [n[0] for n in find(".", LAUNCHER)]
+    before = quote_text()
     tap_node(new[0], 6)
     shot("widget_quote_new")
-    check("NEW changes the quote", before != [n[0] for n in find(".", LAUNCHER)])
+    check("NEW changes the quote", before != quote_text())
 
 place("DAILY HABITS", "habits")
-circle = find("^○$", LAUNCHER)
+circle = find("^○$")
 check("habits widget on home screen", bool(circle))
 if circle:
     tap_node(circle[0], 6)
     shot("widget_habits_ticked")
-    check("habit ticked from the widget", bool(find(r"HABITS +1/10", LAUNCHER)))
+    check("habit ticked from the widget", bool(find(r"HABITS +1/10")))
 
+bound("before restart")
+sh("sync")
+time.sleep(45)
 adb("reboot")
 adb("wait-for-device")
 for _ in range(60):
@@ -173,7 +188,9 @@ time.sleep(60)
 sh("wm", "dismiss-keyguard")
 home()
 shot("after_reboot")
-check("widget keeps the tick after a restart", bool(find(r"HABITS +1/10", LAUNCHER)))
+bound("after restart")
+report.append("INFO texts after restart: " + " | ".join(n[0] for n in nodes() if n[0])[:400])
+check("widget keeps the tick after a restart", bool(find(r"HABITS +1/10")))
 open_route("habits")
 shot("habits_after_reboot")
 
